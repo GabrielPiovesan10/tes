@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Profissional - Salão</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f0f11;
+            --surface-color: #1a1a1e;
+            --surface-hover: #25252b;
+            --primary-color: #d4af37;
+            /* Premium Gold */
+            --primary-glow: rgba(212, 175, 55, 0.3);
+            --text-main: #f5f5f5;
+            --text-muted: #a0a0a5;
+            --danger: #ff4757;
+            --success: #2ed573;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar & Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .logo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 20px var(--primary-glow);
+            margin: 0 auto;
+            background-color: var(--surface-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .logo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .logo-preview i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .logo-upload-input {
+            display: none;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            background-color: var(--surface-hover);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-glow);
+            color: var(--primary-color);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+            padding-bottom: 5rem;
+            /* for mobile nav */
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1.page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Cards & Grids */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-card .title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Forms */
+        .glass-panel {
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        input,
+        select {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        button.btn-primary {
+            background: linear-gradient(135deg, #d4af37 0%, #b8911f 100%);
+            color: #000;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        button.btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--primary-glow);
+        }
+
+        /* Calendar */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header button {
+            background: var(--surface-hover);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calendar-header button:hover {
+            background: var(--primary-color);
+            color: #000;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .calendar-day-name {
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .calendar-day {
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            min-height: 80px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--primary-color);
+        }
+
+        .calendar-day.active {
+            border-color: var(--primary-color);
+            background-color: var(--primary-glow);
+        }
+
+        .calendar-day.empty {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .day-indicator {
+            background-color: var(--primary-color);
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 10px;
+            align-self: center;
+        }
+
+        /* Day Appointments List */
+        .appointments-list {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .appointment-card {
+            background-color: var(--surface-hover);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .app-info h3 {
+            margin-bottom: 5px;
+        }
+
+        .app-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .app-meta {
+            text-align: right;
+        }
+
+        .app-meta .price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .app-meta .time {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Charts Section */
+        .chart-container {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-top: 1.5rem;
+            height: 400px;
+        }
+
+        /* Mobile Adjustments */
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+                /* Hide desktop sidebar */
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+                padding-bottom: 80px;
+            }
+
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background-color: var(--surface-color);
+                border-top: 1px solid var(--border-color);
+                padding: 10px 0;
+                justify-content: space-around;
+                z-index: 1000;
+                padding-bottom: env(safe-area-inset-bottom, 10px);
+            }
+
+            .mobile-nav-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 5px;
+                color: var(--text-muted);
+                text-decoration: none;
+                font-size: 0.8rem;
+                cursor: pointer;
+            }
+
+            .mobile-nav-item i {
+                font-size: 1.4rem;
+            }
+
+            .mobile-nav-item.active {
+                color: var(--primary-color);
+            }
+
+            .logo-mobile {
+                display: block;
+                text-align: center;
+                margin-bottom: 1rem;
+            }
+
+            .logo-preview {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .logo-mobile {
+                display: none;
+            }
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 9999;
+            font-weight: 600;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <div class="logo-preview" onclick="document.getElementById('logo-upload').click()">
+                <img id="logo-img" src="" alt="Logo do Salão">
+                <i class="fas fa-camera" id="logo-icon"></i>
+            </div>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted);">Clique para alterar a logo</p>
+            <input type="file" id="logo-upload" class="logo-upload-input" accept="image/*">
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" data-target="dashboard">
+                <i class="fas fa-home"></i> Início
+            </li>
+            <li class="nav-item" data-target="agenda">
+                <i class="far fa-calendar-alt"></i> Calendário
+            </li>
+            <li class="nav-item" data-target="novo">
+                <i class="fas fa-plus-circle"></i> Novo Agendamento
+            </li>
+            <li class="nav-item" data-target="faturamento">
+                <i class="fas fa-chart-line"></i> Faturamento
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <div class="mobile-nav-item active" data-target="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Início</span>
+        </div>
+        <div class="mobile-nav-item" data-target="agenda">
+            <i class="far fa-calendar-alt"></i>
+            <span>Calendário</span>
+        </div>
+        <div class="mobile-nav-item" data-target="novo">
+            <i class="fas fa-plus-circle"></i>
+            <span>Novo</span>
+        </div>
+        <div class="mobile-nav-item" data-target="faturamento">
+            <i class="fas fa-chart-line"></i>
+            <span>Receita</span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Mobile Logo Placeholder -->
+        <div class="logo-mobile logo-container">
+            <div class="logo-preview" onclick="document.getElementById('logo-upload-mobile').click()">
+                <img id="logo-img-mobile" src="" alt="Logo do Salão">
+                <i class="fas fa-camera" id="logo-icon-mobile"></i>
+            </div>
+            <input type="file" id="logo-upload-mobile" class="logo-upload-input" accept="image/*">
+        </div>
+
+        <!-- Section: Dashboard -->
+        <section id="dashboard" class="page-section active">
+            <h1 class="page-title"><i class="fas fa-magic"></i> Visão Geral</h1>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <span class="title">Agendamentos Hoje</span>
+                    <span class="value" id="stat-today">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="title">Faturamento Hoje</span>
+                    <span class="value" id="stat-revenue-today">R$ 0,00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="title">Total de Clientes (Mês)</span>
+                    <span class="value" id="stat-month">0</span>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h3 style="margin-bottom: 1rem; color: var(--text-main);">Próximos Agendamentos (Hoje)</h3>
+                <div id="today-appointments-list" class="appointments-list" style="margin-top: 0;">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Calendário -->
+        <section id="agenda" class="page-section">
+            <h1 class="page-title"><i class="far fa-calendar-alt"></i> Calendário</h1>
+
+            <div class="glass-panel">
+                <div class="calendar-header">
+                    <button id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                    <h2 id="month-year-display">Agosto 2026</h2>
+                    <button id="next-month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="calendar-day-name">Dom</div>
+                    <div class="calendar-day-name">Seg</div>
+                    <div class="calendar-day-name">Ter</div>
+                    <div class="calendar-day-name">Qua</div>
+                    <div class="calendar-day-name">Qui</div>
+                    <div class="calendar-day-name">Sex</div>
+                    <div class="calendar-day-name">Sáb</div>
+                    <!-- Dias injetados via JS -->
+                </div>
+            </div>
+
+            <div class="glass-panel" style="margin-top: 2rem;" id="day-details-panel">
+                <h3 id="selected-date-display">Selecione um dia</h3>
+                <div class="appointments-list" id="selected-day-appointments">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Novo Agendamento -->
+        <section id="novo" class="page-section">
+            <h1 class="page-title"><i class="fas fa-user-plus"></i> Novo Agendamento</h1>
+
+            <div class="glass-panel">
+                <form id="form-agendamento">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="cliente">Nome da Cliente</label>
+                            <input type="text" id="cliente" required placeholder="Ex: Maria Silva">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="whatsapp">WhatsApp</label>
+                            <input type="tel" id="whatsapp" required placeholder="(00) 00000-0000" maxlength="15">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="data">Data</label>
+                            <input type="date" id="data" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="hora">Horário</label>
+                            <input type="time" id="hora" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="procedimento">Procedimento</label>
+                            <input type="text" id="procedimento" required placeholder="Ex: Corte e Escova"
+                                list="procedimentos-lista">
+                            <datalist id="procedimentos-lista">
+                                <option value="Corte Feminino">
+                                <option value="Escova">
+                                <option value="Coloração">
+                                <option value="Mechas / Luzes">
+                                <option value="Hidratação">
+                                <option value="Manicure / Pedicure">
+                                <option value="Maquiagem">
+                            </datalist>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="valor">Valor (R$)</label>
+                            <input type="text" id="valor" required placeholder="0,00" inputmode="numeric">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Salvar Agendamento</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Section: Faturamento -->
+        <section id="faturamento" class="page-section">
+            <h1 class="page-title"><i class="fas fa-chart-line"></i> Análise de Faturamento</h1>
+
+            <div class="dashboard-grid">
+                <div class="stat-card" style="border-color: var(--primary-color);">
+                    <span class="title">Faturamento Total (Ano Atual)</span>
+                    <span class="value" id="stat-revenue-year">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="notification" class="notification">Ação realizada com sucesso!</div>
+
+    <script>
+        // --- State Management ---
+        let appointments = JSON.parse(localStorage.getItem('salao_appointments')) || [];
+        let currentDate = new Date();
+        let selectedDate = new Date();
+
+        // Inicializações
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavigation();
+            initLogoUpload();
+            initMasks();
+            renderCalendar();
+            updateDashboardStats();
+            renderTodayAppointments();
+
+            // Set today in form
+            document.getElementById('data').valueAsDate = new Date();
+        });
+
+        // --- Navigation Logic ---
+        function initNavigation() {
+            const navItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
+            const sections = document.querySelectorAll('.page-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // Remove active from all nav items
+                    navItems.forEach(n => {
+                        if (n.dataset.target === item.dataset.target) {
+                            n.classList.add('active');
+                        } else {
+                            n.classList.remove('active');
+                        }
+                    });
+
+                    // Hide all sections, show target
+                    const targetId = item.dataset.target;
+                    sections.forEach(s => s.classList.remove('active'));
+                    document.getElementById(targetId).classList.add('active');
+
+                    // Specific logic on tab change
+                    if (targetId === 'faturamento') {
+                        renderChart();
+                    } else if (targetId === 'agenda') {
+                        renderCalendar();
+                    } else if (targetId === 'dashboard') {
+                        updateDashboardStats();
+                        renderTodayAppointments();
+                    }
+                });
+            });
+        }
+
+        // --- Logo Logic ---
+        function initLogoUpload() {
+            const savedLogo = localStorage.getItem('salao_logo');
+            const imgs = [document.getElementById('logo-img'), document.getElementById('logo-img-mobile')];
+            const icons = [document.getElementById('logo-icon'), document.getElementById('logo-icon-mobile')];
+
+            if (savedLogo) {
+                imgs.forEach(img => { if (img) { img.src = savedLogo; img.style.display = 'block'; } });
+                icons.forEach(icon => { if (icon) icon.style.display = 'none'; });
+            }
+
+            const handleUpload = (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const base64 = e.target.result;
+                        localStorage.setItem('salao_logo', base64);
+                        imgs.forEach(img => { if (img) { img.src = base64; img.style.display = 'block'; } });
+                        icons.forEach(icon => { if (icon) icon.style.display = 'none'; });
+                        showNotification('Logo atualizada com sucesso!');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            document.getElementById('logo-upload').addEventListener('change', handleUpload);
+            if (document.getElementById('logo-upload-mobile')) {
+                document.getElementById('logo-upload-mobile').addEventListener('change', handleUpload);
+            }
+        }
+
+        // --- Form Logic ---
+        function initMasks() {
+            // Whatsapp Mask
+            const wp = document.getElementById('whatsapp');
+            wp.addEventListener('input', (e) => {
+                let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+                e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+            });
+
+            // Currency Mask
+            const val = document.getElementById('valor');
+            val.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                value = (value / 100).toFixed(2) + '';
+                value = value.replace(".", ",");
+                value = value.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+                e.target.value = value;
+            });
+        }
+
+        document.getElementById('form-agendamento').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const novoAgendamento = {
+                id: Date.now().toString(),
+                cliente: document.getElementById('cliente').value,
+                whatsapp: document.getElementById('whatsapp').value,
+                data: document.getElementById('data').value, // YYYY-MM-DD
+                hora: document.getElementById('hora').value,
+                procedimento: document.getElementById('procedimento').value,
+                valor: parseFloat(document.getElementById('valor').value.replace(/\./g, '').replace(',', '.'))
+            };
+
+            appointments.push(novoAgendamento);
+            localStorage.setItem('salao_appointments', JSON.stringify(appointments));
+
+            showNotification('Agendamento salvo com sucesso!');
+            e.target.reset();
+            document.getElementById('data').valueAsDate = new Date();
+
+            // Refresh views
+            updateDashboardStats();
+            renderTodayAppointments();
+            renderCalendar();
+        });
+
+        function showNotification(msg) {
+            const notif = document.getElementById('notification');
+            notif.textContent = msg;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+
+        // --- Calendar Logic ---
+        const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+        document.getElementById('prev-month').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+        document.getElementById('next-month').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            document.getElementById('month-year-display').textContent = `${monthNames[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Limpar calendário mantendo apenas os headers
+            const grid = document.querySelector('.calendar-grid');
+            const headers = Array.from(grid.querySelectorAll('.calendar-day-name'));
+            grid.innerHTML = '';
+            headers.forEach(h => grid.appendChild(h));
+
+            // Blank days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'calendar-day empty';
+                grid.appendChild(emptyDiv);
+            }
+
+            // Days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'calendar-day';
+
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+                // Count appointments for this day
+                const dayApps = appointments.filter(a => a.data === dateStr);
+
+                dayDiv.innerHTML = `<div class="day-number">${day}</div>`;
+                if (dayApps.length > 0) {
+                    dayDiv.innerHTML += `<div class="day-indicator">${dayApps.length}</div>`;
+                }
+
+                // Check if it's selected day
+                const sdStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
+                if (dateStr === sdStr) {
+                    dayDiv.classList.add('active');
+                    renderSelectedDayApps(dateStr);
+                }
+
+                dayDiv.addEventListener('click', () => {
+                    document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('active'));
+                    dayDiv.classList.add('active');
+                    selectedDate = new Date(year, month, day);
+                    renderSelectedDayApps(dateStr);
+                });
+
+                grid.appendChild(dayDiv);
+            }
+        }
+
+        function renderSelectedDayApps(dateStr) {
+            const list = document.getElementById('selected-day-appointments');
+            const displayDate = new Date(dateStr + 'T12:00:00').toLocaleDateString('pt-BR');
+            document.getElementById('selected-date-display').textContent = `Agendamentos: ${displayDate}`;
+
+            list.innerHTML = '';
+
+            const dayApps = appointments.filter(a => a.data === dateStr).sort((a, b) => a.hora.localeCompare(b.hora));
+
+            if (dayApps.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted);">Nenhum agendamento para este dia.</p>';
+                return;
+            }
+
+            dayApps.forEach(app => {
+                list.appendChild(createAppCard(app));
+            });
+        }
+
+        // --- Dashboard Logic ---
+        function updateDashboardStats() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            const todayApps = appointments.filter(a => a.data === todayStr);
+            const monthApps = appointments.filter(a => {
+                const d = new Date(a.data + 'T12:00:00');
+                return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+            });
+
+            const todayRev = todayApps.reduce((sum, a) => sum + (a.valor || 0), 0);
+
+            document.getElementById('stat-today').textContent = todayApps.length;
+            document.getElementById('stat-revenue-today').textContent = `R$ ${todayRev.toFixed(2).replace('.', ',')}`;
+            document.getElementById('stat-month').textContent = monthApps.length;
+        }
+
+        function renderTodayAppointments() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const list = document.getElementById('today-appointments-list');
+            list.innerHTML = '';
+
+            const todayApps = appointments.filter(a => a.data === todayStr).sort((a, b) => a.hora.localeCompare(b.hora));
+
+            if (todayApps.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted);">Livre por enquanto! Nenhum agendamento hoje.</p>';
+                return;
+            }
+
+            todayApps.forEach(app => {
+                list.appendChild(createAppCard(app));
+            });
+        }
+
+        function createAppCard(app) {
+            const wpNumber = app.whatsapp.replace(/\D/g, '');
+            const wpText = `Olá ${app.cliente}, tudo bem? Aqui é do salão. Confirmando seu agendamento para hoje às ${app.hora}.`;
+            const wpLink = `https://wa.me/55${wpNumber}?text=${encodeURIComponent(wpText)}`;
+
+            const div = document.createElement('div');
+            div.className = 'appointment-card';
+            div.innerHTML = `
+                <div class="app-info">
+                    <h3>${app.cliente}</h3>
+                    <p><i class="fas fa-cut"></i> ${app.procedimento}</p>
+                    <a href="${wpLink}" target="_blank" class="btn-whatsapp">
+                        <i class="fab fa-whatsapp"></i> Chamar
+                    </a>
+                    <button class="btn-delete" onclick="deleteApp('${app.id}')" style="background:none; border:none; color: var(--danger); margin-left:10px; cursor:pointer;">
+                        <i class="fas fa-trash"></i> Excluir
+                    </button>
+                </div>
+                <div class="app-meta">
+                    <div class="time"><i class="far fa-clock"></i> ${app.hora}</div>
+                    <div class="price">R$ ${app.valor.toFixed(2).replace('.', ',')}</div>
+                </div>
+            `;
+            return div;
+        }
+
+        window.deleteApp = function (id) {
+            if (confirm('Tem certeza que deseja cancelar este agendamento?')) {
+                appointments = appointments.filter(a => a.id !== id);
+                localStorage.setItem('salao_appointments', JSON.stringify(appointments));
+                showNotification('Agendamento cancelado.');
+                renderCalendar();
+                updateDashboardStats();
+                renderTodayAppointments();
+            }
+        };
+
+        // --- Charts Logic ---
+        let revenueChart = null;
+
+        function renderChart() {
+            const currentYear = new Date().getFullYear();
+
+            // Calculate monthly revenue for current year
+            const monthlyData = new Array(12).fill(0);
+            let totalYear = 0;
+
+            appointments.forEach(app => {
+                const d = new Date(app.data + 'T12:00:00');
+                if (d.getFullYear() === currentYear) {
+                    monthlyData[d.getMonth()] += app.valor;
+                    totalYear += app.valor;
+                }
+            });
+
+            document.getElementById('stat-revenue-year').textContent = `R$ ${totalYear.toFixed(2).replace('.', ',')}`;
+
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+
+            if (revenueChart) {
+                revenueChart.destroy();
+            }
+
+            Chart.defaults.color = '#a0a0a5';
+            Chart.defaults.font.family = "'Outfit', sans-serif";
+
+            revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: 'Faturamento (R$)',
+                        data: monthlyData,
+                        backgroundColor: 'rgba(212, 175, 55, 0.7)',
+                        borderColor: '#d4af37',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        hoverBackgroundColor: '#d4af37'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return ' R$ ' + context.raw.toFixed(2).replace('.', ',');
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)'
+                            },
+                            ticks: {
+                                callback: function (value) {
+                                    return 'R$ ' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
